@@ -161,7 +161,7 @@ describe('generateUpdateSQL', () => {
     }
 
     const sql = generateUpdateSQL(row)
-    expect(sql).toContain('UPDATE ledger.transactions')
+    expect(sql).toContain('UPDATE public.transactions')
     expect(sql).toContain("tx_datetime = '2026-01-15T09:30:00'")
     expect(sql).toContain('COALESCE(withdraw, 0) = 500')
     expect(sql).toContain('COALESCE(deposit, 0) = 0')
@@ -264,7 +264,7 @@ describe('generateMigration', () => {
     const sql = generateMigration(rows)
     expect(sql).toContain('BEGIN;')
     expect(sql).toContain('COMMIT;')
-    expect(sql).toContain('UPDATE ledger.transactions')
+    expect(sql).toContain('UPDATE public.transactions')
   })
 
   it('includes comment header with row count', () => {
@@ -294,7 +294,7 @@ describe('generateMigration', () => {
 
     const sql = generateMigration(rows)
     // Only 1 UPDATE statement despite 2 rows
-    const updates = sql.match(/UPDATE ledger\.transactions/g)
+    const updates = sql.match(/UPDATE public\.transactions/g)
     expect(updates).toHaveLength(1)
   })
 })
@@ -333,7 +333,7 @@ describe('main()', () => {
     expect(mkdirSync).toHaveBeenCalledWith(expect.stringContaining('supabase/migrations'), { recursive: true })
     expect(writeFileSync).toHaveBeenCalledWith(
       expect.stringMatching(/csv_update\.sql$/),
-      expect.stringContaining('UPDATE ledger.transactions'),
+      expect.stringContaining('UPDATE public.transactions'),
       'utf-8',
     )
     expect(outputPath).toMatch(/csv_update\.sql$/)

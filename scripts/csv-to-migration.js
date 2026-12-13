@@ -74,7 +74,7 @@ export function generateUpdateSQL(row) {
     `type = ${sqlEscape(type)}`,
   ]
 
-  return `UPDATE ledger.transactions\n  SET ${setClauses.join(',\n      ')}\n  WHERE ${whereClauses.join('\n    AND ')};`
+  return `UPDATE public.transactions\n  SET ${setClauses.join(',\n      ')}\n  WHERE ${whereClauses.join('\n    AND ')};`
 }
 
 /**
