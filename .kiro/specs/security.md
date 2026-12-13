@@ -6,7 +6,7 @@ Accumulating record of security decisions and findings. Context for PR review ag
 
 - Supabase Auth (email/password) via `@supabase/supabase-js`. Session restored on load in `App.jsx`; no custom backend, no custom token handling.
 - Anon key is a public client credential shipped in the bundle (`VITE_SUPABASE_ANON_KEY`). All real authorization must therefore be server-side, in Postgres.
-- Roles live in `public.user_roles` (`admin`, `withdrawal`, `income`), one row per user.
+- Roles live in `ledger.user_roles` (`admin`, `withdrawal`, `income`), one row per user. The ledger schema move is migration `20261213000000_move_to_ledger_schema.sql`; historical notes below that mention `public` describe the pre-move state.
 
 ## Permission Boundaries
 
@@ -37,7 +37,7 @@ Fixed in migration `20260822080000_rpc_authz_hardening.sql` (issue #21, closed).
 
 - New columns on `transactions` are returned by `get_transactions_v2` automatically (`RETURNS SETOF transactions`). Adding a column is therefore an implicit disclosure decision — state the intended role visibility in the spec, and remember UI-level hiding is not enforcement. Once #21 replaces `SELECT *` with an explicit masked column list, adding a table column also means adding it to that list.
 - Any new RPC must carry its own role check; do not rely on RLS in `SECURITY DEFINER` functions, and do not rely on a sibling overload's check.
-- Grant new functions to `authenticated` and `service_role` only, not `anon`. Note that `ALTER DEFAULT PRIVILEGES` currently grants `ALL ON FUNCTIONS` to `anon` in `public`, so a new function needs an explicit `REVOKE` until that default is changed.
+- Grant new functions to `authenticated` and `service_role` only, not `anon`. After `20261213000000_move_to_ledger_schema.sql`, the `ledger` schema defaults revoke `EXECUTE` from `PUBLIC`/`anon` and grant it to `authenticated`/`service_role`; new ledger functions should still be reviewed for explicit grants, and the old `public` defaults are no longer relevant.
 
 ## File Index
 
