@@ -19,7 +19,7 @@ VALUES
   (gen_random_uuid(), 'aaaaaaaa-0000-0000-0000-000000000003', 'aaaaaaaa-0000-0000-0000-000000000003', jsonb_build_object('sub', 'aaaaaaaa-0000-0000-0000-000000000003', 'email', 'income@test.com'),   'email', now(), now(), now());
 
 -- Assign roles
-INSERT INTO public.user_roles (user_id, role) VALUES
+INSERT INTO ledger.user_roles (user_id, role) VALUES
   ('aaaaaaaa-0000-0000-0000-000000000001', 'admin'),
   ('aaaaaaaa-0000-0000-0000-000000000002', 'withdrawal'),
   ('aaaaaaaa-0000-0000-0000-000000000003', 'income');
@@ -30,7 +30,7 @@ INSERT INTO public.user_roles (user_id, role) VALUES
 -- Realistic Kasikorn Bank patterns: K PLUS, K-Cyber, Counter, ATM, etc.
 -- =============================================================================
 
-INSERT INTO public.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
+INSERT INTO ledger.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
 -- === May 2026 Withdrawals ===
 ('2026-05-01 09:15:00+07', '2026-05-01', 'โอนเงิน นาย สมชาย ใจดี', NULL, 15000.00, NULL, 985000.00, 'K PLUS', 'ค่าจ้างรายวัน', NULL, 'withdrawal', false),
 ('2026-05-02 10:30:00+07', '2026-05-02', 'ชำระค่าไฟฟ้า กฟน.', NULL, 4523.75, NULL, 980476.25, 'K PLUS', NULL, NULL, 'withdrawal', false),
@@ -50,7 +50,7 @@ INSERT INTO public.transactions (tx_datetime, effective_date, description, chequ
 ('2026-05-28 10:00:00+07', '2026-05-28', 'ชำระค่าอินเทอร์เน็ต TRUE', NULL, 1299.00, NULL, 488112.75, 'K PLUS', NULL, NULL, 'withdrawal', false),
 ('2026-05-30 13:20:00+07', '2026-05-30', 'โอนเงิน นาย ประเสริฐ มั่นคง', NULL, 22000.00, NULL, 466112.75, 'K PLUS', 'ค่าจ้างรายเดือน', NULL, 'withdrawal', false);
 
-INSERT INTO public.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
+INSERT INTO ledger.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
 -- === June 2026 Withdrawals ===
 ('2026-06-02 09:00:00+07', '2026-06-02', 'โอนเงิน บจก. กรุงเทพคอนกรีต', NULL, 95000.00, NULL, 371112.75, 'K-Cyber', 'ค่าคอนกรีตผสมเสร็จ', 'PO-2026-0523', 'withdrawal', true),
 ('2026-06-03 10:45:00+07', '2026-06-03', 'ชำระค่าไฟฟ้า กฟน.', NULL, 5120.25, NULL, 365992.50, 'K PLUS', NULL, NULL, 'withdrawal', false),
@@ -67,7 +67,7 @@ INSERT INTO public.transactions (tx_datetime, effective_date, description, chequ
 ('2026-06-25 11:40:00+07', '2026-06-25', 'โอนเงิน นาย วิชัย แสนดี', NULL, 18000.00, NULL, 30688.50, 'K PLUS', 'ค่าแรงช่างไฟ', NULL, 'withdrawal', false),
 ('2026-06-28 14:20:00+07', '2026-06-28', 'ชำระค่าอินเทอร์เน็ต TRUE', NULL, 1299.00, NULL, 29389.50, 'K PLUS', NULL, NULL, 'withdrawal', false);
 
-INSERT INTO public.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
+INSERT INTO ledger.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
 -- === July 2026 Withdrawals ===
 ('2026-07-01 09:00:00+07', '2026-07-01', 'โอนเงิน บจก. สยามซัพพลาย', NULL, 55000.00, NULL, 974389.50, 'K-Cyber', 'ค่าวัสดุ ก.ค.', NULL, 'withdrawal', false),
 ('2026-07-02 10:15:00+07', '2026-07-02', 'ชำระค่าไฟฟ้า กฟน.', NULL, 4890.50, NULL, 969499.00, 'K PLUS', NULL, NULL, 'withdrawal', false),
@@ -79,7 +79,7 @@ INSERT INTO public.transactions (tx_datetime, effective_date, description, chequ
 ('2026-07-10 15:45:00+07', '2026-07-10', 'โอนเงิน หจก. แสงทองการช่าง', NULL, 43200.00, NULL, 574348.25, 'K PLUS', 'ค่างานทาสี งวด 2', NULL, 'withdrawal', false),
 ('2026-07-11 10:00:00+07', '2026-07-11', 'ค่าธรรมเนียมรายเดือน', NULL, 200.00, NULL, 574148.25, 'K-Cyber', NULL, NULL, 'withdrawal', false);
 
-INSERT INTO public.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
+INSERT INTO ledger.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
 -- === May 2026 Income ===
 ('2026-05-01 08:00:00+07', '2026-05-01', 'รับโอนเงิน บจก. แลนด์มาร์ค พร็อพเพอร์ตี้', NULL, NULL, 500000.00, 1000000.00, 'K PLUS', 'ค่างานงวดที่ 3', 'Project Landmark', 'income', true),
 ('2026-05-06 09:30:00+07', '2026-05-06', 'รับโอนเงิน นาย อนันต์ รุ่งเรือง', NULL, NULL, 85000.00, 931085.75, 'K PLUS', 'มัดจำงานต่อเติม', NULL, 'income', false),
@@ -90,7 +90,7 @@ INSERT INTO public.transactions (tx_datetime, effective_date, description, chequ
 ('2026-05-27 11:45:00+07', '2026-05-27', 'รับโอนเงิน หจก. ศรีสุข', NULL, NULL, 67500.00, 555912.75, 'K PLUS', 'ค่าออกแบบ', NULL, 'income', false),
 ('2026-05-31 16:00:00+07', '2026-05-31', 'รับโอนเงิน นาย สุรศักดิ์ พงษ์เจริญ', NULL, NULL, 120000.00, 586112.75, 'K PLUS', 'มัดจำงานรีโนเวท', NULL, 'income', false);
 
-INSERT INTO public.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
+INSERT INTO ledger.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
 -- === June 2026 Income ===
 ('2026-06-01 08:30:00+07', '2026-06-01', 'รับโอนเงิน บจก. เมืองทองพัฒนา', NULL, NULL, 450000.00, 916112.75, 'Counter', 'ค่างานงวดที่ 3', 'Project MT-2026', 'income', true),
 ('2026-06-04 10:00:00+07', '2026-06-04', 'รับโอนเงิน นาย อนันต์ รุ่งเรือง', NULL, NULL, 150000.00, 515992.50, 'K PLUS', 'ค่างานต่อเติม งวด 1', NULL, 'income', false),
@@ -102,7 +102,7 @@ INSERT INTO public.transactions (tx_datetime, effective_date, description, chequ
 ('2026-06-27 10:15:00+07', '2026-06-27', 'รับโอนเงิน หจก. ศรีสุข', NULL, NULL, 42000.00, 71389.50, 'K PLUS', 'ค่าควบคุมงาน', NULL, 'income', false),
 ('2026-06-30 16:30:00+07', '2026-06-30', 'รับโอนเงิน บจก. สุขุมวิท ดีเวลลอป', NULL, NULL, 340000.00, 369389.50, 'K PLUS', 'ค่างานงวดที่ 2', 'Project SKV-401', 'income', false);
 
-INSERT INTO public.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
+INSERT INTO ledger.transactions (tx_datetime, effective_date, description, cheque_number, withdraw, deposit, balance, channel, memo, remark, type, is_highlighted) VALUES
 -- === July 2026 Income ===
 ('2026-07-01 07:30:00+07', '2026-07-01', 'รับโอนเงิน บจก. เมืองทองพัฒนา', NULL, NULL, 600000.00, 1029389.50, 'Counter', 'ค่างานงวดสุดท้าย', 'Project MT-2026', 'income', true),
 ('2026-07-03 09:00:00+07', '2026-07-03', 'รับโอนเงิน นาย อนันต์ รุ่งเรือง', NULL, NULL, 75000.00, 1029499.00, 'K PLUS', 'ค่างานต่อเติม งวดสุดท้าย', NULL, 'income', false),

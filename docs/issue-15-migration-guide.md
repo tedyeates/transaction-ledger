@@ -23,16 +23,16 @@ This gives you a clean local DB with seed data. But you need **production data**
 ```bash
 # 3. Dump production transactions table (from Supabase dashboard or CLI)
 #    Option A: Supabase CLI (if project is linked)
-npx supabase db dump --data-only -f prod_dump.sql --schema public
+npx supabase db dump --data-only -f prod_dump.sql --schema ledger
 
 #    Option B: If not linked, use psql directly against production
 #    (get connection string from Supabase Dashboard → Settings → Database)
 pg_dump "postgresql://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.com:6543/postgres" \
-  --data-only --table=public.transactions --table=public.user_roles \
+  --data-only --table=ledger.transactions --table=ledger.user_roles \
   -f prod_dump.sql
 
 # 4. Load production data into local DB (replaces seed data)
-psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "TRUNCATE public.transactions CASCADE;"
+psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "TRUNCATE ledger.transactions CASCADE;"
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f prod_dump.sql
 ```
 
@@ -53,7 +53,7 @@ Review output. For each duplicate group (same `tx_datetime` + `withdraw`/`deposi
 ```bash
 # 6. Delete duplicate rows (replace IDs with actual values from step 5)
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "
-  DELETE FROM public.transactions WHERE id IN (6547, 6586);
+  DELETE FROM ledger.transactions WHERE id IN (6547, 6586);
 "
 ```
 
@@ -94,7 +94,7 @@ psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -f supabase/migra
 # 10. Spot-check July rows — correct balance/description/channel, annotations preserved
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "
   SELECT id, tx_datetime, description, balance, channel, memo, remark, is_highlighted, withdraw, deposit
-  FROM public.transactions
+  FROM ledger.transactions
   WHERE tx_datetime >= '2026-07-01' AND tx_datetime < '2026-08-01'
   ORDER BY tx_datetime
   LIMIT 20;
@@ -102,14 +102,14 @@ psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "
 
 # 11. Check no orphans — total July row count matches CSV row count
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "
-  SELECT count(*) FROM public.transactions
+  SELECT count(*) FROM ledger.transactions
   WHERE tx_datetime >= '2026-07-01' AND tx_datetime < '2026-08-01';
 "
 
 # 12. Check annotations survived — any rows that had memo/remark should still have them
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "
   SELECT id, tx_datetime, memo, remark, is_highlighted
-  FROM public.transactions
+  FROM ledger.transactions
   WHERE tx_datetime >= '2026-07-01' AND tx_datetime < '2026-08-01'
     AND (memo IS NOT NULL OR remark IS NOT NULL OR is_highlighted = true);
 "
@@ -132,7 +132,7 @@ PROD_DB="postgresql://postgres.[ref]:[password]@aws-0-[region].pooler.supabase.c
 psql "$PROD_DB" -f scripts/find-duplicates.sql
 
 # Step 6 (delete dupes — after manual review)
-psql "$PROD_DB" -c "DELETE FROM public.transactions WHERE id IN (...);"
+psql "$PROD_DB" -c "DELETE FROM ledger.transactions WHERE id IN (...);"
 
 # Step 9 (apply migration)
 psql "$PROD_DB" -f supabase/migrations/*_csv_update.sql
@@ -155,7 +155,7 @@ After applying the CSV update, some rows sharing the same `tx_datetime` may disp
 #   prev_balance - withdraw + deposit = current_balance
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "
   SELECT id, tx_datetime, withdraw, deposit, balance
-  FROM public.transactions
+  FROM ledger.transactions
   WHERE balance IN (2059995.98, 125939.00)
   ORDER BY tx_datetime DESC, id ASC;
 "
@@ -169,9 +169,9 @@ Sort is `tx_datetime DESC, id ASC` — within same timestamp, lower `id` appears
 # Swap IDs of two misordered rows (replace A and B with actual IDs)
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "
   BEGIN;
-  UPDATE public.transactions SET id = -1 WHERE id = 6587;
-  UPDATE public.transactions SET id = 6587 WHERE id = 6550;
-  UPDATE public.transactions SET id = 6550 WHERE id = -1;
+  UPDATE ledger.transactions SET id = -1 WHERE id = 6587;
+  UPDATE ledger.transactions SET id = 6587 WHERE id = 6550;
+  UPDATE ledger.transactions SET id = 6550 WHERE id = -1;
   COMMIT;
 "
 ```
@@ -181,7 +181,7 @@ Verify after swap:
 ```bash
 psql "postgresql://postgres:postgres@127.0.0.1:54322/postgres" -c "
   SELECT id, tx_datetime, withdraw, deposit, balance
-  FROM public.transactions
+  FROM ledger.transactions
   WHERE balance IN (2059995.98, 125939.00)
   ORDER BY tx_datetime DESC, id ASC;
 "
